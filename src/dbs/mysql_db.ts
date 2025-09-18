@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { Product } from "../compiled_proto/app";
 import { IDatabase } from "../interfaces";
 import { Category, Order, User, UserPatchRequest } from "../types";
@@ -140,13 +141,14 @@ export default class MySqlDB implements IDatabase {
 
       if (order.products && order.products.length > 0) {
         const values = order.products.map(({ productId, quantity }) => [
+          randomUUID(),
           order.id,
           productId,
           quantity,
         ]);
 
         await this.connection.query(
-          "INSERT INTO order_items (orderId, productId, quantity) VALUES ?",
+          "INSERT INTO order_items (id, orderId, productId, quantity) VALUES ?",
           [values]
         );
       }
